@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoBot Siaga — Mitigasi &amp; Adaptasi Bencana Alam (Geografi XI SMA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Animasi halus untuk transisi kartu dan pesan */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    /* Custom scrollbar tipis untuk area percakapan/panel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-950 min-h-screen flex flex-col">
+  <!-- Header Navigasi Utama -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Ikon SVG GeoBot Siaga -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-600 to-teal-600 flex items-center justify-center text-white shrink-0 shadow-sm">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8" />
+            <path d="M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18" />
+            <path d="M12 8.5l2.5 1.2v2.4c0 1.8-1.1 3.3-2.5 3.9-1.4-.6-2.5-2.1-2.5-3.9V9.7L12 8.5z" fill="rgba(255,255,255,0.22)" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold text-slate-900 text-base sm:text-lg truncate">GeoBot Siaga</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">
+              Geografi XI SMA • Fase F
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">
+            Mitigasi &amp; Adaptasi Bencana Alam • Muh. Iswandi S.Pd., Gr
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btnTopMenu"
+          type="button"
+          onclick="returnToMainMenu()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white shadow-sm transition cursor-pointer"
+          title="Kembali ke Beranda &amp; Menu Utama"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+          </svg>
+          <span>Menu</span>
+        </button>
+
+        <button
+          id="btnToggleGuide"
+          type="button"
+          onclick="toggleGuideModal(true)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="hidden md:inline">Basis Pengetahuan &amp; Panduan</span>
+          <span class="md:hidden">Panduan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Notifikasi / Toast Ringan (Pengganti alert) -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-2xl shadow-lg border border-slate-700 flex items-center gap-2.5 animate-fade-up">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Siap digunakan.</span>
+  </div>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Hero / Beranda Singkat -->
+    <section class="bg-gradient-to-r from-sky-900 via-sky-800 to-teal-800 text-white rounded-2xl p-5 sm:p-7 shadow-md relative overflow-hidden">
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-sky-100 text-xs font-medium">
+            <span>Asisten Belajar Interaktif Geografi SMA</span>
+            <span>•</span>
+            <span>Konteks Indonesia &amp; Sulawesi Selatan</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+            Selamat Datang di GeoBot Siaga
+          </h1>
+          <p class="text-sky-100 text-sm sm:text-base leading-relaxed max-w-3xl">
+            Halo Sahabat Geografi! Di sini kamu bisa belajar konsep kebencanaan, menguji keputusan saat situasi darurat, menganalisis kerawanan wilayah sekitarmu, berlatih soal HOTS, hingga menyusun rencana kesiapsiagaan sekolah atau keluarga.
+          </p>
+          <div class="pt-1 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+            <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">
+              Pengembang: <strong>Muh. Iswandi S.Pd., Gr</strong>
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">
+              Rujukan: <strong>UU 24/2007, BNPB, BMKG</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Ringkasan Cepat 5 Fitur di Hero -->
+        <div class="lg:col-span-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-sky-100 uppercase tracking-wider">
+            <span>5 Fitur Utama</span>
+            <span id="activeFeatureBadge" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-bold">
+              Beranda
+            </span>
+          </div>
+          <p class="text-xs text-sky-50 leading-relaxed">
+            Pilih salah satu menu di bawah ini atau gunakan tombol <strong>Menu</strong> kapan saja untuk berpindah fitur secara cepat.
+          </p>
+          <div class="pt-1 flex flex-wrap gap-1.5">
+            <button type="button" onclick="selectFeature(1)" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition cursor-pointer">[1] Konsep</button>
+            <button type="button" onclick="selectFeature(2)" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition cursor-pointer">[2] Simulasi</button>
+            <button type="button" onclick="selectFeature(3)" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition cursor-pointer">[3] Wilayah</button>
+            <button type="button" onclick="selectFeature(4)" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition cursor-pointer">[4] Kuis HOTS</button>
+            <button type="button" onclick="selectFeature(5)" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition cursor-pointer">[5] Proyek</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu Utama 5 Fitur -->
+    <section aria-label="Menu Utama 5 Fitur">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Fitur Pembelajaran</h2>
+        <span class="text-xs text-slate-500">Klik kartu untuk membuka fitur</span>
+      </div>
+      <div id="menuCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <!-- Kartu [1] -->
+        <button
+          id="card-1"
+          type="button"
+          onclick="selectFeature(1)"
+          class="menu-card text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-500 shadow-sm hover:shadow transition flex flex-col justify-between gap-3 cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-bold text-sm">1</span>
+              <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">AI Tutor</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm leading-snug">Tanya Jawab Konsep Kebencanaan</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Pahami istilah geografi bencana &amp; contoh nyata di Indonesia / Sulawesi Selatan.
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-sky-700">Buka Fitur [1] &rarr;</span>
+        </button>
+
+        <!-- Kartu [2] -->
+        <button
+          id="card-2"
+          type="button"
+          onclick="selectFeature(2)"
+          class="menu-card text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-rose-500 shadow-sm hover:shadow transition flex flex-col justify-between gap-3 cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-rose-100 text-rose-700 font-bold text-sm">2</span>
+              <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">Simulasi</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm leading-snug">Simulasi Skenario Tanggap Bencana</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Latihan keputusan darurat bertahap (Tahap 1–3) opsi A/B/C &amp; skor keselamatan.
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-rose-700">Buka Fitur [2] &rarr;</span>
+        </button>
+
+        <!-- Kartu [3] -->
+        <button
+          id="card-3"
+          type="button"
+          onclick="selectFeature(3)"
+          class="menu-card text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-teal-500 shadow-sm hover:shadow transition flex flex-col justify-between gap-3 cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal-100 text-teal-700 font-bold text-sm">3</span>
+              <span class="text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">Wilayah</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm leading-snug">Klinik Analisis Kerawanan Lokal</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Cek potensi ancaman &amp; mitigasi berdasarkan kondisi fisik wilayah &amp; BNPB/BMKG.
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-teal-700">Buka Fitur [3] &rarr;</span>
+        </button>
+
+        <!-- Kartu [4] -->
+        <button
+          id="card-4"
+          type="button"
+          onclick="selectFeature(4)"
+          class="menu-card text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-500 shadow-sm hover:shadow transition flex flex-col justify-between gap-3 cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-sm">4</span>
+              <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">5 Soal HOTS</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm leading-snug">Kuis Adaptif &amp; Latihan Soal HOTS</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              5 soal studi kasus satu per satu lengkap dengan pembahasan &amp; rekap skor akhir.
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-indigo-700">Buka Fitur [4] &rarr;</span>
+        </button>
+
+        <!-- Kartu [5] -->
+        <button
+          id="card-5"
+          type="button"
+          onclick="selectFeature(5)"
+          class="menu-card text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-amber-500 shadow-sm hover:shadow transition flex flex-col justify-between gap-3 cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-bold text-sm">5</span>
+              <span class="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">Proyek</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm leading-snug">Asisten Proyek Rencana Kesiapsiagaan</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Susun rencana kesiapsiagaan 4 bagian &amp; evaluasi draf untuk sekolah/keluarga.
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-amber-800">Buka Fitur [5] &rarr;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Ruang Kerja Interaktif Utama + Ringkasan Basis Pengetahuan di Samping (Desktop) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Kolom Kiri (8 kolom): Ruang Interaksi Fitur -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Toolbar Fitur Aktif -->
+        <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <h2 id="workspaceTitle" class="font-bold text-slate-900 text-sm sm:text-base">
+              Beranda GeoBot Siaga — Daftar Fitur Utama
+            </h2>
+          </div>
+          <button
+            type="button"
+            onclick="returnToMainMenu()"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+          >
+            <span>&#8617; Kembali ke Menu</span>
+          </button>
+        </div>
+
+        <!-- Konten Dinamis Fitur -->
+        <div id="workspaceBody" class="p-4 sm:p-6 space-y-4 min-h-[420px]">
+          <!-- Diisi oleh JavaScript -->
+        </div>
+
+        <!-- Footer Pengingat Navigasi Wajib -->
+        <div class="px-4 sm:px-6 py-3 bg-sky-50/80 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-sky-900">
+          <p class="font-medium">
+            &#128161; Ketik <button type="button" onclick="returnToMainMenu()" class="underline font-bold hover:text-sky-700 cursor-pointer">[Menu]</button> untuk kembali ke daftar fitur utama.
+          </p>
+          <span class="text-xs text-sky-700">GeoBot Siaga • Geografi XI SMA</span>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan (4 kolom): Basis Pengetahuan Singkat & Panduan Akses -->
+      <aside class="lg:col-span-4 space-y-4">
+        <!-- Ringkasan Basis Pengetahuan -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-base">Basis Pengetahuan Singkat</h3>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+              Materi Inti
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Ringkasan konsep utama yang menjadi acuan GeoBot Siaga dalam mendampingi pembelajaran Mitigasi dan Adaptasi Bencana Alam:
+          </p>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <p class="font-bold text-slate-900 mb-1">1. Jenis Bencana (UU No. 24/2007)</p>
+              <p class="text-slate-600 leading-relaxed">
+                <strong>Geologis:</strong> gempa bumi, tsunami, erupsi gunung api, likuefaksi.<br />
+                <strong>Hidrometeorologis:</strong> banjir, banjir bandang, longsor, kekeringan, puting beliung.<br />
+                <strong>Antropogenik/Sosial:</strong> karhutla, pencemaran, konflik sosial.
+              </p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <p class="font-bold text-slate-900 mb-1">2. Siklus Penanggulangan</p>
+              <p class="text-slate-600 leading-relaxed">
+                <strong>Prabencana:</strong> mitigasi struktural (fisik/EWS), nonstruktural (tata ruang/peta/SPAB), kesiapsiagaan.<br />
+                <strong>Tanggap Darurat:</strong> evakuasi cepat, kebutuhan dasar, kelompok rentan.<br />
+                <strong>Pascabencana:</strong> rehabilitasi &amp; rekonstruksi (<em>build back better</em>).
+              </p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <p class="font-bold text-slate-900 mb-1">3. Konteks Kerawanan Sulawesi Selatan</p>
+              <p class="text-slate-600 leading-relaxed">
+                Jalur <strong>Sesar Walanae</strong> &amp; Selat Makassar (gempa/tsunami), DAS Jeneberang &amp; Luwu Raya (banjir/banjir bandang), serta lereng perbukitan Toraja/Enrekang/Gowa hulu/Sinjai (longsor).
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="toggleGuideModal(true)"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 font-semibold text-xs border border-sky-200 transition cursor-pointer"
+          >
+            Lihat Panduan Akses &amp; Basis Pengetahuan Lengkap
+          </button>
+        </div>
+
+        <!-- Kartu Panduan Akses Cepat -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2.5">
+          <h3 class="font-bold text-slate-900 text-sm">Panduan Akses Cepat Murid &amp; Guru</h3>
+          <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
+            <li>Buka aplikasi di HP atau laptop melalui tautan kelas / <em>QR Code</em>.</li>
+            <li>Pilih salah satu fitur utama <strong>[1] s.d. [5]</strong> sesuai kebutuhan belajar.</li>
+            <li>Ikuti tahapan simulasi atau soal satu per satu, lalu klik <strong>Menu</strong> untuk berganti topik.</li>
+            <li>Gunakan Fitur <strong>[5]</strong> untuk menyusun rencana kesiapsiagaan &amp; refleksi belajar.</li>
+          </ol>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Footer Halaman -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>
+        <strong class="text-slate-700">GeoBot Siaga</strong> — Media Pembelajaran Interaktif Geografi Kelas XI SMA (Fase F) oleh <strong class="text-slate-700">Muh. Iswandi S.Pd., Gr</strong>.
+      </p>
+      <p>Rujukan informasi kebencanaan: BNPB, BPBD, dan BMKG.</p>
+    </div>
+  </footer>
+
+  <!-- Modal Panduan Akses & Basis Pengetahuan Lengkap -->
+  <div
+    id="guideModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs p-4 flex items-center justify-center overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="guideModalTitle"
+  >
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-xl overflow-hidden my-auto animate-fade-up">
+      <div class="px-5 py-4 bg-sky-900 text-white flex items-center justify-between">
+        <h3 id="guideModalTitle" class="font-bold text-base sm:text-lg">
+          Panduan Akses &amp; Ringkasan Basis Pengetahuan GeoBot Siaga
+        </h3>
+        <button
+          type="button"
+          onclick="toggleGuideModal(false)"
+          class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold cursor-pointer"
+          aria-label="Tutup panduan"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto text-sm text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+          <h4 class="font-bold text-sky-950 mb-1">Cara Menggunakan GeoBot Siaga</h4>
+          <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-sky-900">
+            <li><strong>Navigasi Mudah:</strong> Klik tombol <strong>Menu</strong> di bagian atas atau bawah kapan saja untuk kembali ke daftar 5 fitur utama.</li>
+            <li><strong>Belajar Bertahap:</strong> Pada Simulasi Bencana [2] dan Kuis HOTS [4], jawablah setiap tahap/soal terlebih dahulu agar evaluasi dan skor muncul secara akurat.</li>
+            <li><strong>Konteks Lokal:</strong> Gunakan Klinik Wilayah [3] untuk mencocokkan kondisi lingkungan tempat tinggalmu dengan rujukan mitigasi BNPB dan BMKG.</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-900">Isi Basis Pengetahuan Utama</h4>
+          <p class="text-xs sm:text-sm">
+            <strong>1. Klasifikasi Bencana:</strong> Bencana geologis (gempa bumi, tsunami, letusan gunung api, likuefaksi), hidrometeorologis (banjir, banjir bandang, tanah longsor, kekeringan, angin puting beliung/abrasi), dan antropogenik/sosial (karhutla, pencemaran, konflik sosial).
+          </p>
+          <p class="text-xs sm:text-sm">
+            <strong>2. Siklus Manajemen Bencana:</strong> Prabencana (mitigasi struktural seperti tanggul/EWS/bangunan tahan gempa, mitigasi nonstruktural seperti tata ruang/peta/SPAB, serta kesiapsiagaan), Tanggap Darurat (evakuasi, kebutuhan dasar, perlindungan kelompok rentan), dan Pascabencana (rehabilitasi &amp; rekonstruksi).
+          </p>
+          <p class="text-xs sm:text-sm">
+            <strong>3. Kerawanan Wilayah &amp; Kesiapsiagaan:</strong> Mencakup jalur patahan aktif Sesar Walanae &amp; pesisir rawan tsunami di Sulawesi Selatan, DAS rawan banjir/banjir bandang, lereng curam rawan longsor, prosedur <em>Drop, Cover, and Hold On</em>, serta standar Tas Siaga Bencana (3 hari) dan Rencana Evakuasi Sekolah/Keluarga.
+          </p>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button
+          type="button"
+          onclick="toggleGuideModal(false)"
+          class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-semibold cursor-pointer"
+        >
+          Mengerti, Kembali Belajar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Data Basis Pengetahuan & Topik Tanya Jawab [1]
+     */
+    const CONCEPT_TOPICS = [
+      {
+        id: 'klasifikasi',
+        label: 'Jenis Bencana (Geologis, Hidrometeorologis, Antropogenik)',
+        promptText: 'Apa perbedaan bencana geologis, hidrometeorologis, dan antropogenik beserta contohnya di Indonesia?',
+        answer: [
+          'Berdasarkan UU No. 24 Tahun 2007, bencana dibedakan menurut pemicunya: <strong>bencana geologis</strong> berasal dari aktivitas bumi endogen (gempa bumi, tsunami, letusan gunung api, likuefaksi), sedangkan <strong>bencana hidrometeorologis</strong> dipicu cuaca, iklim, dan siklus air (banjir, banjir bandang, tanah longsor, kekeringan, angin puting beliung).',
+          'Sementara itu, <strong>bencana antropogenik/sosial</strong> berkaitan dengan aktivitas manusia atau interaksi sosial, seperti kebakaran hutan dan lahan (karhutla) akibat pembukaan lahan atau pencemaran lingkungan.',
+          'Di <strong>Sulawesi Selatan</strong>, contoh nyatanya meliputi aktivitas kegempaan di sekitar <strong>Sesar Walanae</strong> dan pesisir Selat Makassar/Teluk Bone, banjir di sekitar <strong>DAS Jeneberang</strong> serta banjir bandang di <strong>Luwu Raya</strong>, dan tanah longsor di perbukitan seperti <strong>Toraja, Enrekang, Gowa hulu, dan Sinjai</strong>.'
+        ],
+        detail: 'Detail tambahan: Memahami jenis bencana membantu menentukan apakah peringatan dini difokuskan pada sensor seismik/BMKG kelautan (gempa/tsunami) atau pemantauan curah hujan, debit sungai, dan kemiringan lereng (banjir/longsor).'
+      },
+      {
+        id: 'siklus',
+        label: 'Siklus Manajemen Bencana & Mitigasi Struktural vs Nonstruktural',
+        promptText: 'Jelaskan siklus manajemen penanggulangan bencana dan perbedaan mitigasi struktural dengan nonstruktural!',
+        answer: [
+          'Siklus penanggulangan bencana terdiri atas tiga fase: <strong>Prabencana</strong> (pencegahan, mitigasi, kesiapsiagaan), <strong>Tanggap Darurat</strong> (penyelamatan, evakuasi, pemenuhan kebutuhan dasar, perlindungan kelompok rentan), dan <strong>Pascabencana</strong> (rehabilitasi pemulihan layanan serta rekonstruksi <em>build back better</em>).',
+          '<strong>Mitigasi struktural</strong> adalah upaya fisik dan rekayasa teknologi seperti bangunan tahan gempa, tanggul sungai, pemecah gelombang (<em>breakwater</em>), dan sistem peringatan dini (<em>Early Warning System</em>/EWS).',
+          '<strong>Mitigasi nonstruktural</strong> berfokus pada kebijakan, edukasi, dan tata ruang, seperti peta rawan bencana, aturan zonasi sempadan sungai/pantai, serta simulasi rutin di sekolah (Satuan Pendidikan Aman Bencana / SPAB).'
+        ],
+        detail: 'Detail tambahan: Mitigasi paling efektif ketika rekayasa fisik dipadukan dengan kesadaran warga—misalnya bangunan tahan gempa tetap membutuhkan latihan evakuasi agar warga tidak panik dan berdesakan.'
+      },
+      {
+        id: 'gempa-tsunami',
+        label: 'Penyelamatan Gempa & Tanda Alam Tsunami',
+        promptText: 'Bagaimana langkah selamat saat gempa bumi dan apa tanda alam tsunami yang wajib diwaspadai?',
+        answer: [
+          'Saat terjadi guncangan gempa bumi di dalam kelas atau ruangan, terapkan <strong>Drop, Cover, and Hold On</strong>: berlutut, berlindung di bawah meja yang kokoh, lindungi kepala dan leher dengan tangan atau tas, serta jauhi kaca jendela dan lemari tinggi. Setelah guncangan berhenti, keluar menuju titik kumpul terbuka tanpa berlari panik.',
+          'Untuk ancaman <strong>tsunami</strong> di wilayah pesisir, kenali tanda alam utamanya: guncangan gempa kuat yang terasa lama (sering &gt;30 detik) di daerah pantai, air laut surut secara tiba-tiba, atau terdengar suara gemuruh dari arah laut.',
+          'Jika tanda tersebut muncul, segera lakukan evakuasi cepat menuju tempat tinggi atau bangunan/bukit aman (&gt;10–20 mdpl) dan hindari kembali ke pantai sebelum ada informasi resmi aman dari pihak berwenang/BMKG.'
+        ],
+        detail: 'Detail tambahan: Di pesisir Sulawesi Selatan maupun daerah kepulauan Indonesia lainnya, waktu tiba gelombang tsunami bisa sangat singkat setelah gempa besar, sehingga kecepatan merespons tanda alam sangat menentukan keselamatan.'
+      },
+      {
+        id: 'banjir-longsor',
+        label: 'Mitigasi Banjir DAS & Tanah Longsor di Lereng Curam',
+        promptText: 'Mengapa banjir dan tanah longsor sering terjadi dan bagaimana mitigasi yang tepat?',
+        answer: [
+          '<strong>Banjir dan banjir bandang</strong> sering terjadi saat curah hujan tinggi terutama ketika daerah tangkapan air di hulu mengalami alih fungsi lahan atau saluran drainase tersumbat sampah. Mitigasinya meliputi penjagaan vegetasi hulu, normalisasi sungai, pengelolaan sampah, dan memantau peringatan dini cuaca BMKG.',
+          '<strong>Tanah longsor (gerakan tanah)</strong> rawan terjadi pada lereng terjal dengan lapisan tanah/batuan lapuk yang jenuh air akibat hujan lebat. Ciri awalnya antara lain retakan tanah di lereng, air sumur/mata air mendadak keruh, atau pohon dan tiang listrik mulai miring.',
+          'Mitigasi longsor dapat dilakukan melalui penataan lereng/terasering, drainase lereng yang baik, serta penanaman tanaman berakar kuat dan dalam di kawasan perbukitan seperti wilayah hulu DAS dan pegunungan di Sulawesi Selatan.'
+        ],
+        detail: 'Detail tambahan: Dalam analisis Geografi, mengamati kaitan antara kemiringan lereng, tutupan lahan, dan curah hujan membantu kita memetakan zona rawan sejak masa prabencana.'
+      }
+    ];
+
+    /**
+     * Data Simulasi Skenario Tanggap Bencana [2] (3 Tahap per Skenario, Opsi A/B/C)
+     */
+    const SIMULATION_SCENARIOS = {
+      A: {
+        title: 'Skenario A: Gempa Bumi di Gedung Sekolah',
+        intro: 'Kamu sedang mengikuti jam pelajaran Geografi di lantai 2 ruang kelas yang memiliki jendela kaca besar di sisi kanan.',
+        stages: [
+          {
+            stageNum: 1,
+            situation: 'Tahap 1 — Tiba-tiba lantai bergetar kuat, lampu kelas bergoyang, dan terdengar bunyi gemuruh. Apa tindakan pertamamu?',
+            options: [
+              { key: 'A', label: 'A. Segera berlari menuruni tangga menuju halaman sekolah saat guncangan masih kuat.' },
+              { key: 'B', label: 'B. Melakukan Drop, Cover, and Hold On di bawah meja kokoh sambil melindungi kepala dan menjauhi kaca jendela.' },
+              { key: 'C', label: 'C. Berdiri di dekat jendela kaca untuk melihat kondisi jalan di luar.' }
+            ],
+            correctKey: 'B',
+            points: 35,
+            feedback: {
+              B: 'Tepat (+35 poin)! Saat guncangan kuat berlangsung, berlindung di bawah meja kokoh dan menjauhi kaca jendela melindungi tubuh dari reruntuhan ringan dan pecahan kaca.',
+              A: 'Kurang tepat (0 poin). Berlari saat guncangan kuat berlangsung meningkatkan risiko jatuh, tersandung, atau tertimpa material di tangga/koridor. Berlindung dulu hingga guncangan reda.',
+              C: 'Berisiko tinggi (0 poin). Kaca jendela sangat rawan pecah saat gempa kuat dan dapat melukai tubuh.'
+            }
+          },
+          {
+            stageNum: 2,
+            situation: 'Tahap 2 — Guncangan utama telah berhenti. Guru mengarahkan evakuasi keluar kelas menuju titik kumpul. Bagaimana cara evakuasi yang paling aman?',
+            options: [
+              { key: 'A', label: 'A. Berjalan cepat dan tertib melindungi kepala, melewati jalur evakuasi yang aman tanpa saling mendorong, lalu menuju titik kumpul terbuka.' },
+              { key: 'B', label: 'B. Kembali ke bangku untuk merapikan tas sekolah dan buku catatan terlebih dahulu.' },
+              { key: 'C', label: 'C. Berlari paling depan dengan mendorong teman agar cepat sampai ke luar.' }
+            ],
+            correctKey: 'A',
+            points: 35,
+            feedback: {
+              A: 'Sangat baik (+35 poin)! Evakuasi yang tertib, tidak berdesakan, dan menuju lapangan terbuka menjauhkanmu dari potensi gempa susulan serta reruntuhan bangunan.',
+              B: 'Kurang tepat (0 poin). Menunda evakuasi demi barang pribadi membuang waktu berharga jika terjadi gempa susulan.',
+              C: 'Kurang tepat (0 poin). Mendorong teman saat evakuasi memicu jatuh berantai dan cedera di jalur keluar.'
+            }
+          },
+          {
+            stageNum: 3,
+            situation: 'Tahap 3 — Kamu sudah tiba di titik kumpul aman di lapangan terbuka, tetapi terdengar getaran susulan ringan. Apa langkahmu selanjutnya?',
+            options: [
+              { key: 'A', label: 'A. Langsung masuk kembali ke ruang kelas lantai 2 karena guncangan susulan terasa lebih kecil.' },
+              { key: 'B', label: 'B. Tetap berada di titik kumpul terbuka, melapor kepada wali kelas/tim evakuasi, dan memantau informasi resmi.' },
+              { key: 'C', label: 'C. Berdiri tepat di bawah pohon rindang atau tiang listrik di pinggir lapangan.' }
+            ],
+            correctKey: 'B',
+            points: 30,
+            feedback: {
+              B: 'Mantap (+30 poin)! Tetap di titik kumpul aman dan mengikuti arahan petugas/guru memastikan keselamatanmu terpantau hingga kondisi dinyatakan aman.',
+              A: 'Kurang tepat (0 poin). Struktur bangunan yang melemah akibat gempa utama bisa terdampak oleh guncangan susulan.',
+              C: 'Kurang tepat (0 poin). Pohon besar dan tiang listrik berisiko tumbang atau menimbulkan bahaya kelistrikan.'
+            }
+          }
+        ]
+      },
+      B: {
+        title: 'Skenario B: Banjir Bandang di Wilayah Aliran Sungai',
+        intro: 'Hujan deras mengguyur wilayah perbukitan di bagian hulu selama berjam-jam, sementara rumahmu berada tidak jauh dari aliran sungai.',
+        stages: [
+          {
+            stageNum: 1,
+            situation: 'Tahap 1 — Air sungai mulai keruh kecokelatan bercampur ranting kayu, debitnya naik cepat, dan terdengar suara gemuruh dari arah hulu. Apa tindakanmu?',
+            options: [
+              { key: 'A', label: 'A. Mendekati tepian sungai untuk merekam video kenaikan air.' },
+              { key: 'B', label: 'B. Segera bersiap evakuasi ke tempat yang lebih tinggi, membawa Tas Siaga Bencana, dan mengingatkan anggota keluarga.' },
+              { key: 'C', label: 'C. Menunggu hingga air masuk ke dalam rumah sebelum mulai berkemas.' }
+            ],
+            correctKey: 'B',
+            points: 35,
+            feedback: {
+              B: 'Tepat (+35 poin)! Air keruh bercampur material kayu dan suara gemuruh dari hulu merupakan tanda bahaya banjir bandang; evakuasi lebih awal ke tempat tinggi sangat krusial.',
+              A: 'Sangat berbahaya (0 poin). Arus banjir bandang membawa material berat dan dapat meluap secara mendadak.',
+              C: 'Terlalu berisiko (0 poin). Menunggu air masuk ke rumah membuat waktu evakuasi menyempit saat arus cepat datang.'
+            }
+          },
+          {
+            stageNum: 2,
+            situation: 'Tahap 2 — Sebelum meninggalkan rumah menuju jalur evakuasi yang lebih tinggi, apa langkah pengamanan yang sebaiknya dilakukan?',
+            options: [
+              { key: 'A', label: 'A. Mematikan aliran listrik (MCB) jika aman dan kering, mengamankan dokumen penting dalam plastik kedap air, lalu bergerak ke dataran tinggi.' },
+              { key: 'B', label: 'B. Membiarkan seluruh peralatan elektronik tetap menyala agar mudah ditemukan.' },
+              { key: 'C', label: 'C. Melintasi jalan yang arusnya deras dan berpusar demi jalur pintas.' }
+            ],
+            correctKey: 'A',
+            points: 35,
+            feedback: {
+              A: 'Tepat (+35 poin)! Mematikan listrik mengurangi risiko korsleting/tersengat arus, dan dokumen penting tetap terlindungi dari air.',
+              B: 'Berbahaya (0 poin). Air yang bertemu instalasi listrik aktif berpotensi menimbulkan sengatan listrik atau kebakaran.',
+              C: 'Sangat berbahaya (0 poin). Arus banjir yang deras dan berputar dapat menyeret tubuh atau kendaraan.'
+            }
+          },
+          {
+            stageNum: 3,
+            situation: 'Tahap 3 — Kamu berada di pos pengungsian/dataran tinggi yang aman. Bagaimana sikapmu untuk fase tanggap darurat berikutnya?',
+            options: [
+              { key: 'A', label: 'A. Meminum air genangan banjir karena kehausan.' },
+              { key: 'B', label: 'B. Menyebarkan kabar yang belum terverifikasi di media sosial.' },
+              { key: 'C', label: 'C. Menggunakan air bersih/kemasan, menjaga kebersihan diri, dan mengikuti informasi resmi BPBD/BMKG.' }
+            ],
+            correctKey: 'C',
+            points: 30,
+            feedback: {
+              C: 'Sangat tepat (+30 poin)! Mengonsumsi air aman dan mengikuti informasi resmi mencegah penyakit pascabanjir serta kepanikan akibat hoaks.',
+              A: 'Berisiko tinggi (0 poin). Air genangan banjir rawan tercemar limbah, bakteri, dan zat berbahaya.',
+              B: 'Kurang tepat (0 poin). Informasi yang belum terverifikasi dapat memicu kebingungan warga.'
+            }
+          }
+        ]
+      },
+      C: {
+        title: 'Skenario C: Tanah Longsor di Kawasan Perbukitan',
+        intro: 'Wilayah tempat tinggalmu berada di lereng perbukitan dengan hujan intensitas tinggi yang turun sejak sore hari.',
+        stages: [
+          {
+            stageNum: 1,
+            situation: 'Tahap 1 — Kamu melihat muncul retakan baru di tanah lereng dekat rumah dan air sumur berubah keruh. Apa yang harus kamu lakukan?',
+            options: [
+              { key: 'A', label: 'A. Menganggapnya hal biasa saat musim hujan dan tidur seperti biasa.' },
+              { key: 'B', label: 'B. Mewaspadai tanda awal longsor, memberi tahu keluarga/warga sekitar, dan menyiapkan jalur evakuasi menjauhi kaki/lereng rawan.' },
+              { key: 'C', label: 'C. Menggali tanah tepat di bagian bawah retakan lereng pada malam hari.' }
+            ],
+            correctKey: 'B',
+            points: 35,
+            feedback: {
+              B: 'Tepat (+35 poin)! Retakan lereng dan perubahan kejernihan air tanah merupakan tanda awal ketidakstabilan lereng yang perlu diwaspadai bersama.',
+              A: 'Berisiko tinggi (0 poin). Tanda awal gerakan tanah sering mendahului longsoran yang lebih besar saat hujan terus turun.',
+              C: 'Berbahaya (0 poin). Menggali di dekat lereng yang retak dan basah dapat memicu runtuhan mendadak.'
+            }
+          },
+          {
+            stageNum: 2,
+            situation: 'Tahap 2 — Hujan makin lebat dan terdengar suara gemuruh dari arah lereng atas. Ke mana arah evakuasi yang paling tepat?',
+            options: [
+              { key: 'A', label: 'A. Menjauh dari jalur luncuran lereng menuju area yang lebih aman dan terbuka sesuai jalur evakuasi.' },
+              { key: 'B', label: 'B. Bersembunyi di sudut ruangan paling dekat dengan tebing/lereng.' },
+              { key: 'C', label: 'C. Berjalan menyusuri dasar jurang/aliran air tepat di bawah tebing longsor.' }
+            ],
+            correctKey: 'A',
+            points: 35,
+            feedback: {
+              A: 'Tepat (+35 poin)! Menjauh dari arah luncuran material longsor menuju zona aman adalah prioritas utama saat tanda longsor aktif muncul.',
+              B: 'Berbahaya (0 poin). Bagian bangunan yang menempel atau menghadap langsung ke lereng rawan tertimpa material longsor.',
+              C: 'Sangat berbahaya (0 poin). Dasar lembah atau jalur aliran di bawah lereng sering menjadi lintasan utama material longsor dan lumpur.'
+            }
+          },
+          {
+            stageNum: 3,
+            situation: 'Tahap 3 — Setelah kondisi mereda dan cuaca membaik, upaya mitigasi jangka panjang apa yang relevan untuk wilayah lereng tersebut?',
+            options: [
+              { key: 'A', label: 'A. Menebang seluruh pohon di lereng agar cahaya matahari masuk maksimal.' },
+              { key: 'B', label: 'B. Menanam vegetasi berakar kuat/dalam, mengatur drainase lereng, serta menghindari pembangunan di zona rawan longsor.' },
+              { key: 'C', label: 'C. Membuang sampah dan material kayu ke saluran air di lereng.' }
+            ],
+            correctKey: 'B',
+            points: 30,
+            feedback: {
+              B: 'Hebat (+30 poin)! Vegetasi berakar kuat membantu mengikat tanah, sementara pengelolaan air/drainase dan zonasi mengurangi tekanan pori dan risiko longsor.',
+              A: 'Kurang tepat (0 poin). Menghilangkan vegetasi penahan tanah membuat lereng semakin mudah longsor.',
+              C: 'Kurang tepat (0 poin). Penyumbatan aliran air dapat memicu genangan dan kejenuhan tanah pada lereng.'
+            }
+          }
+        ]
+      }
+    };
+
+    /**
+     * Data Klinik Analisis Kerawanan Wilayah Lokal [3]
+     */
+    const REGIONAL_PROFILES = {
+      pesisir: {
+        name: 'Pesisir & Pantai Rendah',
+        hazards: 'Tsunami (jika dipicu gempa megathrust/bawah laut), abrasi pantai, gelombang pasang/rob, dan banjir pesisir.',
+        structural: 'Pembangunan pemecah gelombang (breakwater) atau penahan abrasi pada titik prioritas, penanaman sabuk hijau mangrove, rambu jalur evakuasi, serta sistem peringatan dini (EWS).',
+        nonstructural: 'Pemetaan zona bahaya tsunami/rob, penataan sempadan pantai, latihan evakuasi rutin (termasuk evakuasi vertikal atau ke dataran tinggi), serta literasi tanda alam tsunami.',
+        reference: 'Rujukan informasi: Badan Nasional Penanggulangan Bencana (BNPB) & Badan Meteorologi, Klimatologi, dan Geofisika (BMKG) — pemantauan gempa bumi, tinggi gelombang laut, dan peringatan dini tsunami/cuaca maritim.'
+      },
+      lereng: {
+        name: 'Lereng Bukit / Pegunungan',
+        hazards: 'Tanah longsor (gerakan tanah), banjir bandang di lembah sempit, dan potensi gempa tektonik/sesar lokal.',
+        structural: 'Pembuatan terasering/sengkedan, saluran drainase lereng agar air tidak meresap berlebihan, dinding penahan tanah pada lokasi yang sesuai kajian teknis, dan penanaman vegetasi berakar dalam.',
+        nonstructural: 'Pemantauan retakan lereng dan mata air saat musim hujan, pembatasan bangunan pada kemiringan curam rawan longsor, serta kesepakatan titik kumpul aman yang tidak berada di bawah tebing.',
+        reference: 'Rujukan informasi: BNPB & BMKG — informasi curah hujan tinggi, peringatan dini potensi tanah longsor/gerakan tanah, serta informasi kegempaan.'
+      },
+      sungai: {
+        name: 'Bantaran Sungai & Dataran Rendah',
+        hazards: 'Banjir genangan, banjir luapan sungai, banjir bandang kiriman dari hulu, serta genangan akibat drainase tersumbat.',
+        structural: 'Normalisasi dan pemeliharaan sungai/drainase, penataan tanggul pada segmen rawan, penjagaan daerah resapan di bagian hulu DAS, serta pos/alat pantau muka air.',
+        nonstructural: 'Larangan membuang sampah ke sungai/selokan, penataan sempadan sungai, penyiapan Tas Siaga Bencana untuk evakuasi cepat, serta pemantauan prakiraan hujan lebat.',
+        reference: 'Rujukan informasi: BNPB & BMKG — peringatan dini cuaca ekstrem (hujan lebat/durasi panjang), status tinggi muka air/banjir, serta kajian risiko bencana daerah.'
+      },
+      perkotaan: {
+        name: 'Kawasan Perkotaan Padat',
+        hazards: 'Banjir genangan perkotaan (akibat berkurangnya resapan &amp; kapasitas drainase), dampak gempa pada bangunan/jaringan utilitas, serta kebakaran permukiman/fasilitas.',
+        structural: 'Penyediaan ruang terbuka hijau/sumur resapan, perawatan saluran drainase kota, standar bangunan tahan gempa, serta jalur evakuasi yang bebas hambatan.',
+        nonstructural: 'Simulasi SPAB di sekolah, denah jalur evakuasi dan titik kumpul di lapangan terbuka, edukasi pemutusan listrik saat banjir/darurat, serta koordinasi informasi resmi BNPB &amp; BMKG.',
+        reference: 'Rujukan informasi: BNPB &amp; BMKG — informasi peringatan dini cuaca ekstrem, kegempaan, dan peta risiko bencana kabupaten/kota.'
+      }
+    };
+
+    /**
+     * Data Kuis Adaptif & Latihan Soal HOTS 5 Soal [4]
+     * Urutan topik wajib: 1. Gempa Bumi, 2. Tsunami, 3. Banjir, 4. Tanah Longsor, 5. Mitigasi Terpadu
+     */
+    const HOTS_QUESTIONS = [
+      {
+        num: 1,
+        topic: 'Gempa Bumi',
+        scenario: 'Saat jam pelajaran Geografi di lantai 2 gedung sekolah, terjadi guncangan gempa yang cukup kuat. Kaca jendela di sisi ruangan bergetar dan sebuah lemari arsip kecil tampak goyah.',
+        question: 'Mengapa tindakan berlindung di bawah meja kokoh sambil melindungi kepala dan menjauhi jendela kaca lebih tepat daripada langsung berlari menuruni tangga saat guncangan masih berlangsung?',
+        options: [
+          { key: 'A', text: 'A. Karena guncangan gempa di lantai 2 selalu berhenti dalam 2 detik sehingga tidak perlu evakuasi setelahnya.' },
+          { key: 'B', text: 'B. Karena berlari saat guncangan kuat meningkatkan risiko jatuh/terbentur, sedangkan jendela kaca berisiko pecah dan meja kokoh melindungi dari jatuhan benda ringan.' },
+          { key: 'C', text: 'C. Karena berlindung di bawah meja membuat bangunan menjadi tahan gempa secara permanen.' },
+          { key: 'D', text: 'D. Karena lantai 2 selalu lebih aman daripada halaman terbuka sehingga tidak perlu keluar setelah gempa reda.' }
+        ],
+        correct: 'B',
+        explanation: 'Saat guncangan kuat terjadi, prioritas utama adalah melindungi kepala/tubuh dari pecahan kaca dan benda jatuh (Drop, Cover, and Hold On). Setelah guncangan berhenti, barulah keluar menuju titik kumpul terbuka secara tertib.'
+      },
+      {
+        num: 2,
+        topic: 'Tsunami',
+        scenario: 'Seorang siswa yang sedang berada di kawasan pantai merasakan gempa bumi kuat yang berlangsung lama, lalu melihat air laut di garis pantai menyurut jauh ke arah laut secara tidak wajar.',
+        question: 'Berdasarkan fenomena fisis/geografis tersebut, langkah paling tepat yang harus segera dilakukan adalah...',
+        options: [
+          { key: 'A', text: 'A. Turun ke pantai untuk memungut ikan yang terdampar sebelum gelombang datang.' },
+          { key: 'B', text: 'B. Menunggu di bibir pantai untuk memastikan apakah air laut akan surut lebih jauh.' },
+          { key: 'C', text: 'C. Segera melakukan evakuasi menuju tempat tinggi atau perbukitan/dataran aman yang jauh dari garis pantai dan tidak kembali hingga dinyatakan aman.' },
+          { key: 'D', text: 'D. Berenang ke tengah laut menggunakan perahu kecil agar terhindar dari genangan darat.' }
+        ],
+        correct: 'C',
+        explanation: 'Surutnya air laut secara tiba-tiba setelah gempa kuat di pesisir dapat menjadi tanda awal tsunami akibat pergerakan dasar laut. Evakuasi cepat ke dataran tinggi/tempat aman adalah langkah penyelamatan utama.'
+      },
+      {
+        num: 3,
+        topic: 'Banjir',
+        scenario: 'Wilayah hilir perkotaan di sekitar Daerah Aliran Sungai (DAS) makin sering mengalami banjir saat musim hujan, padahal curah hujan tahunannya relatif mirip dengan beberapa tahun sebelumnya.',
+        question: 'Analisis geografis yang paling tepat untuk menjelaskan kondisi tersebut adalah...',
+        options: [
+          { key: 'A', text: 'A. Berkurangnya tutupan vegetasi di daerah hulu dan penyempitan/penyumbatan saluran air meningkatkan limpasan permukaan (run-off) ke wilayah hilir.' },
+          { key: 'B', text: 'B. Sungai di wilayah hilir berubah arah aliran menjadi ke arah puncak pegunungan saat hujan turun.' },
+          { key: 'C', text: 'C. Hujan di daerah hilir tidak pernah memengaruhi debit air sungai di sekitarnya.' },
+          { key: 'D', text: 'D. Banjir di perkotaan hanya terjadi karena tidak ada angin kencang di permukaan tanah.' }
+        ],
+        correct: 'A',
+        explanation: 'Kerusakan vegetasi/resapan di hulu serta alih fungsi lahan atau sumbatan drainase menurunkan infiltrasi air ke tanah sehingga limpasan permukaan (run-off) meningkat dan memicu banjir di hilir.'
+      },
+      {
+        num: 4,
+        topic: 'Tanah Longsor',
+        scenario: 'Sebuah permukiman berada di lereng perbukitan terjal dengan lapisan tanah lapuk tebal. Ketika hujan deras turun selama dua hari berturut-turut, muncul retakan sejajar lereng di bagian atas permukiman.',
+        question: 'Kombinasi faktor pemicu dan upaya mitigasi yang paling sesuai untuk kasus gerakan tanah tersebut adalah...',
+        options: [
+          { key: 'A', text: 'A. Dipicu angin sepoi-sepoi; mitigasinya cukup memasang pagar kayu tipis tanpa memperhatikan aliran air.' },
+          { key: 'B', text: 'B. Dipicu kejenuhan air hujan pada lereng terjal dan lapisan tanah lapuk; mitigasinya mencakup pengelolaan drainase/lereng, penanaman vegetasi berakar kuat, serta kewaspadaan evakuasi.' },
+          { key: 'C', text: 'C. Dipicu pasang surut air laut di pegunungan; mitigasinya membuat kolam renang di puncak lereng.' },
+          { key: 'D', text: 'D. Dipicu suhu udara dingin; mitigasinya menebang seluruh pohon di lereng.' }
+        ],
+        correct: 'B',
+        explanation: 'Air hujan yang meresap ke lereng curam berlapis tanah lapuk menambah beban dan mengurangi kekuatan geser tanah sehingga memicu longsor. Pengaturan drainase, vegetasi berakar kuat, dan kewaspadaan dini sangat penting.'
+      },
+      {
+        num: 5,
+        topic: 'Mitigasi Terpadu',
+        scenario: 'Sebuah SMA ingin mewujudkan Satuan Pendidikan Aman Bencana (SPAB). Sekolah memasang jalur evakuasi, menyiapkan titik kumpul, sekaligus mengadakan simulasi rutin dan menyusun rencana kesiapsiagaan warga sekolah.',
+        question: 'Mengapa pendekatan gabungan antara penyiapan sarana fisik/jalur aman dan latihan/edukasi warga sekolah disebut mitigasi terpadu yang efektif?',
+        options: [
+          { key: 'A', text: 'A. Karena sarana fisik tanpa pemahaman warga tetap menjamin 100% keselamatan tanpa perlu latihan.' },
+          { key: 'B', text: 'B. Karena mitigasi struktural (sarana/rambu/bangunan aman) dan nonstruktural (edukasi, prosedur, dan simulasi) saling melengkapi agar warga tahu cara bertindak cepat dan tepat.' },
+          { key: 'C', text: 'C. Karena simulasi evakuasi menggantikan kebutuhan akan jalur evakuasi dan titik kumpul yang jelas.' },
+          { key: 'D', text: 'D. Karena mitigasi bencana hanya diperlukan saat bencana sudah berlangsung.' }
+        ],
+        correct: 'B',
+        explanation: 'Mitigasi struktural dan nonstruktural saling menguatkan: sarana dan jalur evakuasi yang jelas perlu didukung pengetahuan serta latihan (SPAB) agar warga sekolah dapat merespons dengan tenang dan terarah.'
+      }
+    ];
+
+    /**
+     * State Aplikasi
+     */
+    const appState = {
+      activeFeature: null, // null = Beranda/Menu Utama, 1..5 = fitur aktif
+      sim: {
+        scenarioKey: null,
+        stageIndex: 0,
+        score: 0,
+        answers: [], // { stageNum, chosenKey, correctKey, points, feedbackText, chosenLabel }
+        awaitingNext: false
+      },
+      quiz: {
+        currentIndex: 0,
+        score: 0,
+        answers: [], // { num, topic, chosen, correct, isCorrect, explanation }
+        awaitingNext: false,
+        finished: false
+      }
+    };
+
+    let toastTimeout = null;
+
+    /**
+     * Menampilkan pesan notifikasi singkat tanpa alert()
+     */
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    /**
+     * Buka / tutup modal panduan & basis pengetahuan
+     */
+    function toggleGuideModal(show) {
+      const modal = document.getElementById('guideModal');
+      if (!modal) return;
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Menyorot kartu menu aktif
+     */
+    function highlightMenuCard(featureId) {
+      document.querySelectorAll('.menu-card').forEach((card) => {
+        card.classList.remove('ring-2', 'ring-sky-500', 'bg-sky-50/40');
+      });
+      const badge = document.getElementById('activeFeatureBadge');
+      const badgeLabels = {
+        null: 'Beranda',
+        1: 'Fitur [1]',
+        2: 'Fitur [2]',
+        3: 'Fitur [3]',
+        4: 'Fitur [4]',
+        5: 'Fitur [5]'
+      };
+      if (badge) {
+        badge.textContent = badgeLabels[String(featureId)] || 'Beranda';
+      }
+      if (featureId !== null) {
+        const activeCard = document.getElementById(`card-${featureId}`);
+        if (activeCard) {
+          activeCard.classList.add('ring-2', 'ring-sky-500', 'bg-sky-50/40');
+        }
+      }
+    }
+
+    /**
+     * Kembali ke Beranda & Menu Utama (perintah [Menu])
+     */
+    function returnToMainMenu() {
+      appState.activeFeature = null;
+      highlightMenuCard(null);
+
+      const titleEl = document.getElementById('workspaceTitle');
+      const bodyEl = document.getElementById('workspaceBody');
+      if (!titleEl || !bodyEl) return;
+
+      titleEl.textContent = 'Beranda GeoBot Siaga — Daftar Fitur Utama';
+      bodyEl.innerHTML = `
+        <div class="animate-fade-up space-y-5">
+          <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-1.5">
+            <p class="font-bold text-sky-950 text-sm sm:text-base">
+              Halo Sahabat Geografi! Saya GeoBot Siaga.
+            </p>
+            <p class="text-xs sm:text-sm text-sky-900 leading-relaxed">
+              Silakan pilih salah satu dari <strong>5 fitur utama</strong> di bawah ini untuk mulai belajar materi <strong>Mitigasi dan Adaptasi Bencana Alam</strong> (Geografi Kelas XI SMA / Fase F):
+            </p>
+          </div>
+
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            <button type="button" onclick="selectFeature(1)" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <span class="font-bold text-sky-800">[1] Asisten Tanya Jawab Konsep Kebencanaan (AI Tutor)</span>
+                <p class="text-slate-600 mt-0.5">Penjelasan konsep bencana, siklus mitigasi, dan contoh nyata di Indonesia &amp; Sulawesi Selatan.</p>
+              </div>
+              <span class="text-sky-700 font-bold shrink-0">&rarr;</span>
+            </button>
+
+            <button type="button" onclick="selectFeature(2)" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/50 transition flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <span class="font-bold text-rose-800">[2] Simulasi Skenario Tanggap Bencana (Decision Game)</span>
+                <p class="text-slate-600 mt-0.5">Simulasi bertahap Tahap 1–3 dengan opsi A, B, C serta evaluasi skor keselamatan.</p>
+              </div>
+              <span class="text-rose-700 font-bold shrink-0">&rarr;</span>
+            </button>
+
+            <button type="button" onclick="selectFeature(3)" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 transition flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <span class="font-bold text-teal-800">[3] Klinik Analisis Kerawanan Wilayah Lokal</span>
+                <p class="text-slate-600 mt-0.5">Analisis potensi ancaman dan mitigasi struktural/nonstruktural berbasis kondisi fisik wilayah &amp; BNPB/BMKG.</p>
+              </div>
+              <span class="text-teal-700 font-bold shrink-0">&rarr;</span>
+            </button>
+
+            <button type="button" onclick="selectFeature(4)" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <span class="font-bold text-indigo-800">[4] Kuis Adaptif &amp; Latihan Soal HOTS Otomatis (5 Soal)</span>
+                <p class="text-slate-600 mt-0.5">5 soal studi kasus satu per satu (Gempa Bumi, Tsunami, Banjir, Tanah Longsor, Mitigasi Terpadu) + pembahasan &amp; skor akhir.</p>
+              </div>
+              <span class="text-indigo-700 font-bold shrink-0">&rarr;</span>
+            </button>
+
+            <button type="button" onclick="selectFeature(5)" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <span class="font-bold text-amber-900">[5] Asisten Proyek Rencana Kesiapsiagaan Bencana</span>
+                <p class="text-slate-600 mt-0.5">Susun rencana 4 bagian (Identitas Wilayah/Sekolah, Potensi Bencana, Jalur Evakuasi &amp; Titik Kumpul, Tas Siaga) + evaluasi draf.</p>
+              </div>
+              <span class="text-amber-800 font-bold shrink-0">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      `;
+      showToast('Kembali ke Menu Utama GeoBot Siaga.');
+    }
+
+    /**
+     * Memilih salah satu dari 5 fitur utama
+     */
+    function selectFeature(featureId) {
+      appState.activeFeature = featureId;
+      highlightMenuCard(featureId);
+
+      const titleEl = document.getElementById('workspaceTitle');
+      const bodyEl = document.getElementById('workspaceBody');
+      if (!titleEl || !bodyEl) return;
+
+      if (featureId === 1) {
+        titleEl.textContent = '[1] Asisten Tanya Jawab Konsep Kebencanaan (AI Tutor)';
+        renderFeature1(bodyEl);
+      } else if (featureId === 2) {
+        titleEl.textContent = '[2] Simulasi Skenario Tanggap Bencana (Decision Game)';
+        resetSimulationState();
+        renderFeature2(bodyEl);
+      } else if (featureId === 3) {
+        titleEl.textContent = '[3] Klinik Analisis Kerawanan Wilayah Lokal';
+        renderFeature3(bodyEl);
+      } else if (featureId === 4) {
+        titleEl.textContent = '[4] Kuis Adaptif & Latihan Soal HOTS Otomatis (5 Soal)';
+        resetQuizState();
+        renderFeature4(bodyEl);
+      } else if (featureId === 5) {
+        titleEl.textContent = '[5] Asisten Proyek Rencana Kesiapsiagaan Bencana';
+        renderFeature5(bodyEl);
+      }
+    }
+
+    /**
+     * FITUR [1]: Tanya Jawab Konsep Kebencanaan
+     */
+    function renderFeature1(container) {
+      container.innerHTML = `
+        <div class="animate-fade-up space-y-4">
+          <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-950">
+            Pilih topik konsep di bawah ini atau ketik pertanyaanmu seputar mitigasi, adaptasi, dan kebencanaan di Indonesia / Sulawesi Selatan.
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${CONCEPT_TOPICS.map((t, idx) => `
+              <button
+                type="button"
+                onclick="handleConceptTopicClick(${idx})"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-sky-50 text-slate-800 border border-slate-300 hover:border-sky-400 transition text-left cursor-pointer"
+              >
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="conceptResponseBox" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <p class="font-bold text-slate-900">Siap membantu menjawab konsep Geografi kebencanaan!</p>
+            <p>
+              Klik salah satu topik cepat di atas atau tulis pertanyaanmu di kolom bawah, misalnya: <em>"Apa beda mitigasi struktural dan nonstruktural?"</em> atau <em>"Bagaimana kerawanan bencana di Sulawesi Selatan?"</em>
+            </p>
+          </div>
+
+          <form onsubmit="handleCustomConceptSubmit(event)" class="flex flex-col sm:flex-row gap-2 pt-1">
+            <input
+              id="conceptInput"
+              type="text"
+              placeholder="Ketik pertanyaan konsep kebencanaan di sini..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-semibold transition cursor-pointer shrink-0"
+            >
+              Tanyakan
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderConceptAnswer(topicObj, userQuestionText) {
+      const box = document.getElementById('conceptResponseBox');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="animate-fade-up space-y-2.5">
+          <div class="text-xs font-semibold text-sky-800 bg-sky-100/80 inline-block px-2.5 py-1 rounded-lg">
+            Pertanyaan: "${escapeHtml(userQuestionText)}"
+          </div>
+          ${topicObj.answer.map((p) => `<p class="text-slate-700 leading-relaxed">${p}</p>`).join('')}
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="toggleConceptDetail()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-100 hover:bg-sky-200 text-sky-900 transition cursor-pointer"
+            >
+              Ingin penjelasan lebih detail?
+            </button>
+          </div>
+          <div id="conceptExtraDetail" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+            ${topicObj.detail}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleConceptDetail() {
+      const extra = document.getElementById('conceptExtraDetail');
+      if (extra) {
+        extra.classList.toggle('hidden');
+      }
+    }
+
+    function handleConceptTopicClick(index) {
+      const topic = CONCEPT_TOPICS[index];
+      if (!topic) return;
+      renderConceptAnswer(topic, topic.promptText);
+    }
+
+    function handleCustomConceptSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('conceptInput');
+      if (!input) return;
+      const raw = input.value.trim();
+      if (!raw) {
+        showToast('Silakan ketik pertanyaan terlebih dahulu.');
+        return;
+      }
+      const lower = raw.toLowerCase();
+      let matched = CONCEPT_TOPICS[0];
+      if (lower.includes('tsunami') || lower.includes('gempa') || lower.includes('selamat') || lower.includes('drop')) {
+        matched = CONCEPT_TOPICS[2];
+      } else if (lower.includes('banjir') || lower.includes('longsor') || lower.includes('lereng') || lower.includes('das')) {
+        matched = CONCEPT_TOPICS[3];
+      } else if (lower.includes('siklus') || lower.includes('struktural') || lower.includes('nonstruktural') || lower.includes('mitigasi') || lower.includes('spab')) {
+        matched = CONCEPT_TOPICS[1];
+      }
+      renderConceptAnswer(matched, raw);
+      input.value = '';
+    }
+
+    /**
+     * FITUR [2]: Simulasi Skenario Tanggap Bencana Bertahap (Tahap 1-3, Opsi A/B/C)
+     */
+    function resetSimulationState() {
+      appState.sim = {
+        scenarioKey: null,
+        stageIndex: 0,
+        score: 0,
+        answers: [],
+        awaitingNext: false
+      };
+    }
+
+    function renderFeature2(container) {
+      const { scenarioKey, stageIndex, score, answers, awaitingNext } = appState.sim;
+
+      // Belum memilih skenario
+      if (!scenarioKey) {
+        container.innerHTML = `
+          <div class="animate-fade-up space-y-4">
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
+              <p class="font-bold text-rose-950 text-sm sm:text-base">Simulasi Keputusan Tanggap Bencana (3 Tahap)</p>
+              <p class="text-xs sm:text-sm text-rose-900 leading-relaxed">
+                Pilih satu skenario di bawah ini. Simulasi akan berjalan <strong>satu tahap per satu tahap</strong> (Tahap 1 &rarr; Tahap 2 &rarr; Tahap 3) dengan opsi <strong>A, B, atau C</strong>, lalu menghitung <strong>Skor Keselamatan</strong> di akhir.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${Object.entries(SIMULATION_SCENARIOS).map(([key, sc]) => `
+                <button
+                  type="button"
+                  onclick="startSimulation('${key}')"
+                  class="text-left p-4 rounded-2xl bg-white hover:bg-rose-50/50 border-2 border-slate-200 hover:border-rose-400 transition flex flex-col justify-between gap-3 cursor-pointer"
+                >
+                  <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 mb-2">
+                      Opsi ${key}
+                    </span>
+                    <h3 class="font-bold text-slate-900 text-sm">${sc.title}</h3>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${sc.intro}</p>
+                  </div>
+                  <span class="text-xs font-bold text-rose-700">Mulai Skenario ${key} &rarr;</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const scenario = SIMULATION_SCENARIOS[scenarioKey];
+      const totalStages = scenario.stages.length;
+
+      // Selesai 3 tahap
+      if (stageIndex >= totalStages) {
+        let levelLabel = 'Perlu Latihan Ulang';
+        let levelColor = 'text-rose-700 bg-rose-50 border-rose-200';
+        if (score >= 85) {
+          levelLabel = 'Sangat Siaga & Tanggap';
+          levelColor = 'text-emerald-800 bg-emerald-50 border-emerald-200';
+        } else if (score >= 60) {
+          levelLabel = 'Cukup Siap';
+          levelColor = 'text-amber-800 bg-amber-50 border-amber-200';
+        }
+
+        container.innerHTML = `
+          <div class="animate-fade-up space-y-4">
+            <div class="p-4 rounded-2xl border ${levelColor} space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-sm sm:text-base">${scenario.title} — Selesai!</span>
+                <span class="px-3 py-1 rounded-full bg-white font-extrabold text-sm border border-current/20">
+                  Skor Keselamatan: ${score} / 100
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold">Status Kesiapsiagaan: ${levelLabel}</p>
+            </div>
+
+            <div class="space-y-2.5">
+              <h4 class="font-bold text-slate-900 text-sm">Evaluasi Setiap Tahap:</h4>
+              ${answers.map((item) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1">
+                  <p class="font-bold text-slate-900">Tahap ${item.stageNum} • Pilihanmu: ${escapeHtml(item.chosenLabel)} (${item.points > 0 ? `+${item.points} poin` : '0 poin'})</p>
+                  <p class="text-slate-600 leading-relaxed">${item.feedbackText}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button
+                type="button"
+                onclick="startSimulation('${scenarioKey}')"
+                class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+              >
+                Ulangi Skenario Ini
+              </button>
+              <button
+                type="button"
+                onclick="resetSimulationAndRender()"
+                class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold border border-slate-300 cursor-pointer"
+              >
+                Pilih Skenario Lain
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Sedang berada pada tahap aktif (1, 2, atau 3)
+      const currentStage = scenario.stages[stageIndex];
+      const latestAnswer = answers[stageIndex];
+
+      container.innerHTML = `
+        <div class="animate-fade-up space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-bold text-rose-700 uppercase tracking-wide">${scenario.title}</span>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">
+                Tahap ${currentStage.stageNum} dari ${totalStages}
+              </h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold">
+              Skor Sementara: ${score}
+            </span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            ${currentStage.situation}
+          </p>
+
+          <div class="space-y-2">
+            ${currentStage.options.map((opt) => {
+              const isChosen = latestAnswer && latestAnswer.chosenKey === opt.key;
+              const isCorrect = opt.key === currentStage.correctKey;
+              let btnClass = 'bg-white hover:bg-rose-50/50 border-slate-300 text-slate-800';
+              if (awaitingNext) {
+                if (isChosen && isCorrect) {
+                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
+                } else if (isChosen && !isCorrect) {
+                  btnClass = 'bg-rose-50 border-rose-500 text-rose-950 font-semibold';
+                } else if (isCorrect) {
+                  btnClass = 'bg-emerald-50/60 border-emerald-400 text-emerald-900';
+                } else {
+                  btnClass = 'bg-slate-50 border-slate-200 text-slate-500';
+                }
+              }
+              return `
+                <button
+                  type="button"
+                  ${awaitingNext ? 'disabled' : `onclick="chooseSimulationOption('${opt.key}')"`}
+                  class="w-full text-left p-3.5 rounded-xl border-2 text-xs sm:text-sm transition ${btnClass} ${awaitingNext ? 'cursor-default' : 'cursor-pointer'}"
+                >
+                  ${opt.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${awaitingNext && latestAnswer ? `
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-3 animate-fade-up">
+              <p class="text-xs sm:text-sm text-sky-950 leading-relaxed">
+                <strong>Evaluasi Tahap ${currentStage.stageNum}:</strong> ${latestAnswer.feedbackText}
+              </p>
+              <button
+                type="button"
+                onclick="advanceSimulationStage()"
+                class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+              >
+                ${stageIndex + 1 < totalStages ? `Lanjut ke Tahap ${stageIndex + 2} &rarr;` : 'Lihat Skor Keselamatan Akhir &rarr;'}
+              </button>
+            </div>
+          ` : `
+            <p class="text-xs text-slate-500">
+              Pilih opsi <strong>A</strong>, <strong>B</strong>, atau <strong>C</strong> untuk melihat evaluasi dampak pilihanmu sebelum melanjutkan ke tahap berikutnya.
+            </p>
+          `}
+        </div>
+      `;
+    }
+
+    function startSimulation(key) {
+      if (!SIMULATION_SCENARIOS[key]) return;
+      appState.sim = {
+        scenarioKey: key,
+        stageIndex: 0,
+        score: 0,
+        answers: [],
+        awaitingNext: false
+      };
+      renderFeature2(document.getElementById('workspaceBody'));
+    }
+
+    function chooseSimulationOption(optionKey) {
+      const { scenarioKey, stageIndex, awaitingNext } = appState.sim;
+      if (awaitingNext || !scenarioKey) return;
+      const scenario = SIMULATION_SCENARIOS[scenarioKey];
+      const stage = scenario.stages[stageIndex];
+      const chosenObj = stage.options.find((o) => o.key === optionKey);
+      if (!chosenObj) return;
+
+      const isCorrect = optionKey === stage.correctKey;
+      const earned = isCorrect ? stage.points : 0;
+      const feedbackText = stage.feedback[optionKey] || 'Keputusan dicatat.';
+
+      appState.sim.score += earned;
+      appState.sim.answers.push({
+        stageNum: stage.stageNum,
+        chosenKey: optionKey,
+        chosenLabel: chosenObj.label,
+        correctKey: stage.correctKey,
+        points: earned,
+        feedbackText
+      });
+      appState.sim.awaitingNext = true;
+
+      renderFeature2(document.getElementById('workspaceBody'));
+    }
+
+    function advanceSimulationStage() {
+      appState.sim.stageIndex += 1;
+      appState.sim.awaitingNext = false;
+      renderFeature2(document.getElementById('workspaceBody'));
+    }
+
+    function resetSimulationAndRender() {
+      resetSimulationState();
+      renderFeature2(document.getElementById('workspaceBody'));
+    }
+
+    /**
+     * FITUR [3]: Klinik Analisis Kerawanan Wilayah Lokal
+     */
+    function renderFeature3(container) {
+      container.innerHTML = `
+        <div class="animate-fade-up space-y-4">
+          <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200 space-y-1">
+            <p class="font-bold text-teal-950 text-sm sm:text-base">Klinik Analisis Kerawanan Wilayah Lokal</p>
+            <p class="text-xs sm:text-sm text-teal-900 leading-relaxed">
+              Pilih kondisi fisik lingkungan tempat tinggal atau sekolahmu, lalu tambahkan catatan lokal (misalnya nama kecamatan/kelurahan atau kondisi sekitar) untuk mendapatkan analisis ancaman dan solusi mitigasinya.
+            </p>
+          </div>
+
+          <form onsubmit="handleRegionalAnalysis(event)" class="space-y-3.5">
+            <div>
+              <label for="regionTypeSelect" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">
+                1. Kondisi Fisik Wilayah Dominan
+              </label>
+              <select
+                id="regionTypeSelect"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm"
+              >
+                <option value="pesisir">Pesisir &amp; Pantai Rendah</option>
+                <option value="lereng">Lereng Bukit / Pegunungan</option>
+                <option value="sungai">Bantaran Sungai &amp; Dataran Rendah</option>
+                <option value="perkotaan">Kawasan Perkotaan Padat</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="regionDetailInput" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">
+                2. Deskripsi Singkat Lokasi / Ciri Lingkungan (Opsional)
+              </label>
+              <input
+                id="regionDetailInput"
+                type="text"
+                placeholder="Contoh: Dekat muara sungai & pantai landai, atau lereng berhujan deras..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition cursor-pointer"
+            >
+              Analisis Kerawanan Wilayah
+            </button>
+          </form>
+
+          <div id="regionalResultBox" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Pilih tipe wilayah lalu klik <strong>Analisis Kerawanan Wilayah</strong> untuk melihat hasil analisis potensi ancaman, mitigasi struktural, mitigasi nonstruktural, serta rujukan BNPB dan BMKG.
+          </div>
+        </div>
+      `;
+    }
+
+    function handleRegionalAnalysis(event) {
+      event.preventDefault();
+      const selectEl = document.getElementById('regionTypeSelect');
+      const detailEl = document.getElementById('regionDetailInput');
+      const resultBox = document.getElementById('regionalResultBox');
+      if (!selectEl || !resultBox) return;
+
+      const key = selectEl.value;
+      const profile = REGIONAL_PROFILES[key] || REGIONAL_PROFILES.pesisir;
+      const noteText = detailEl ? detailEl.value.trim() : '';
+
+      resultBox.innerHTML = `
+        <div class="animate-fade-up space-y-3 text-slate-700">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+            <h4 class="font-bold text-teal-900 text-sm sm:text-base">Hasil Analisis: ${profile.name}</h4>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">Rujukan BNPB &amp; BMKG</span>
+          </div>
+
+          ${noteText ? `
+            <p class="text-xs bg-white p-2.5 rounded-xl border border-slate-200">
+              <strong>Catatan Wilayah Kamu:</strong> "${escapeHtml(noteText)}"
+            </p>
+          ` : ''}
+
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong class="text-slate-900">Potensi Ancaman Utama:</strong> ${profile.hazards}</p>
+            <p><strong class="text-slate-900">Mitigasi Struktural:</strong> ${profile.structural}</p>
+            <p><strong class="text-slate-900">Mitigasi Nonstruktural:</strong> ${profile.nonstructural}</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-teal-50/90 border border-teal-200 text-xs text-teal-950 leading-relaxed">
+            ${profile.reference}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * FITUR [4]: Kuis Adaptif & Latihan Soal HOTS 5 Soal Satu per Satu
+     */
+    function resetQuizState() {
+      appState.quiz = {
+        currentIndex: 0,
+        score: 0,
+        answers: [],
+        awaitingNext: false,
+        finished: false
+      };
+    }
+
+    function renderFeature4(container) {
+      const { currentIndex, score, answers, awaitingNext, finished } = appState.quiz;
+      const totalQuestions = HOTS_QUESTIONS.length;
+
+      // Rekap Skor Akhir setelah soal ke-5
+      if (finished) {
+        const percentage = Math.round((score / totalQuestions) * 100);
+        let predicate = 'Perlu Penguatan Konsep';
+        if (score >= 5) {
+          predicate = 'Luar Biasa (Penguasaan HOTS Sangat Baik)';
+        } else if (score >= 3) {
+          predicate = 'Baik (Terus Asah Analisis Kasus)';
+        }
+
+        container.innerHTML = `
+          <div class="animate-fade-up space-y-4">
+            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-bold text-indigo-950 text-base">Rekap Skor Akhir Kuis HOTS (5 Soal)</h3>
+                <span class="px-3 py-1 rounded-full bg-indigo-700 text-white font-bold text-sm">
+                  Skor: ${score} / ${totalQuestions} (${percentage}%)
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-indigo-900">Predikat: ${predicate}</p>
+            </div>
+
+            <div class="space-y-2.5">
+              <h4 class="font-bold text-slate-900 text-sm">Ringkasan Jawaban &amp; Pembahasan Tiap Soal:</h4>
+              ${answers.map((ans) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-slate-900">Soal ${ans.num} — ${ans.topic}</span>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-bold ${ans.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                      ${ans.isCorrect ? 'Benar (+1)' : `Kurang Tepat (Kunci: ${ans.correct})`}
+                    </span>
+                  </div>
+                  <p class="text-slate-600">Jawabanmu: <strong>${ans.chosen}</strong> • ${ans.explanation}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <button
+              type="button"
+              onclick="restartQuiz()"
+              class="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold cursor-pointer"
+            >
+              Kerjakan Ulang Kuis HOTS (5 Soal)
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = HOTS_QUESTIONS[currentIndex];
+      const currentAns = answers[currentIndex];
+
+      container.innerHTML = `
+        <div class="animate-fade-up space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-xs">
+                Soal ${q.num} dari ${totalQuestions}
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-xs">
+                Topik: ${q.topic}
+              </span>
+            </div>
+            <span class="text-xs font-bold text-slate-700">Skor: ${score} / ${totalQuestions}</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
+            <p class="text-slate-600 italic leading-relaxed"><strong>Studi Kasus:</strong> ${q.scenario}</p>
+            <p class="font-bold text-slate-900 leading-relaxed">${q.question}</p>
+          </div>
+
+          <div class="space-y-2">
+            ${q.options.map((opt) => {
+              let styleCls = 'bg-white hover:bg-indigo-50/50 border-slate-300 text-slate-800';
+              if (awaitingNext && currentAns) {
+                if (opt.key === q.correct) {
+                  styleCls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
+                } else if (opt.key === currentAns.chosen && !currentAns.isCorrect) {
+                  styleCls = 'bg-rose-50 border-rose-500 text-rose-950 font-semibold';
+                } else {
+                  styleCls = 'bg-slate-50 border-slate-200 text-slate-500';
+                }
+              }
+              return `
+                <button
+                  type="button"
+                  ${awaitingNext ? 'disabled' : `onclick="submitQuizAnswer('${opt.key}')"`}
+                  class="w-full text-left p-3.5 rounded-xl border-2 text-xs sm:text-sm transition ${styleCls} ${awaitingNext ? 'cursor-default' : 'cursor-pointer'}"
+                >
+                  ${opt.text}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${awaitingNext && currentAns ? `
+            <div class="p-4 rounded-2xl border ${currentAns.isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-amber-50 border-amber-200 text-amber-950'} space-y-3 animate-fade-up">
+              <p class="text-xs sm:text-sm leading-relaxed">
+                <strong>${currentAns.isCorrect ? 'Jawaban Tepat!' : `Pembahasan (Kunci: ${q.correct}):`}</strong> ${q.explanation}
+              </p>
+              <button
+                type="button"
+                onclick="nextQuizQuestion()"
+                class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+              >
+                ${currentIndex + 1 < totalQuestions ? `Soal Berikutnya (Soal ${currentIndex + 2}) &rarr;` : 'Lihat Rekap Skor Akhir &rarr;'}
+              </button>
+            </div>
+          ` : `
+            <p class="text-xs text-slate-500">
+              Pilih satu jawaban (A, B, C, atau D) untuk melihat pembahasan singkat sebelum pindah ke soal berikutnya.
+            </p>
+          `}
+        </div>
+      `;
+    }
+
+    function submitQuizAnswer(optionKey) {
+      const { currentIndex, awaitingNext } = appState.quiz;
+      if (awaitingNext) return;
+      const q = HOTS_QUESTIONS[currentIndex];
+      if (!q) return;
+
+      const isCorrect = optionKey === q.correct;
+      if (isCorrect) {
+        appState.quiz.score += 1;
+      }
+
+      appState.quiz.answers.push({
+        num: q.num,
+        topic: q.topic,
+        chosen: optionKey,
+        correct: q.correct,
+        isCorrect,
+        explanation: q.explanation
+      });
+      appState.quiz.awaitingNext = true;
+
+      renderFeature4(document.getElementById('workspaceBody'));
+    }
+
+    function nextQuizQuestion() {
+      const nextIdx = appState.quiz.currentIndex + 1;
+      if (nextIdx >= HOTS_QUESTIONS.length) {
+        appState.quiz.finished = true;
+      } else {
+        appState.quiz.currentIndex = nextIdx;
+        appState.quiz.awaitingNext = false;
+      }
+      renderFeature4(document.getElementById('workspaceBody'));
+    }
+
+    function restartQuiz() {
+      resetQuizState();
+      renderFeature4(document.getElementById('workspaceBody'));
+    }
+
+    /**
+     * FITUR [5]: Asisten Proyek Rencana Kesiapsiagaan Bencana (4 Bagian Templat)
+     */
+    function renderFeature5(container) {
+      container.innerHTML = `
+        <div class="animate-fade-up space-y-4">
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+            <p class="font-bold text-amber-950 text-sm sm:text-base">Asisten Proyek Rencana Kesiapsiagaan Bencana</p>
+            <p class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+              Lengkapi 4 bagian templat rencana kesiapsiagaan untuk sekolah atau keluargamu, lalu klik <strong>Evaluasi Draf Proyek</strong> untuk mendapatkan umpan balik kelengkapan dan ringkasan siap salin.
+            </p>
+          </div>
+
+          <form onsubmit="handleProjectEvaluation(event)" class="space-y-3.5">
+            <div>
+              <label for="projIdentity" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">
+                1. Identitas Wilayah / Sekolah
+              </label>
+              <input
+                id="projIdentity"
+                type="text"
+                placeholder="Contoh: SMAN / Kelas XI — Kelurahan/Kecamatan atau lingkungan rumah..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="projHazards" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">
+                2. Potensi Bencana Utama
+              </label>
+              <input
+                id="projHazards"
+                type="text"
+                placeholder="Contoh: Gempa bumi, banjir luapan sungai, atau tanah longsor saat hujan lebat..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="projEvacuation" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">
+                3. Rencana Jalur Evakuasi &amp; Titik Kumpul
+              </label>
+              <textarea
+                id="projEvacuation"
+                rows="2"
+                placeholder="Jelaskan rute keluar ruangan/rumah menuju titik kumpul terbuka yang jauh dari bangunan tinggi, tiang listrik, dan pohon..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+              ></textarea>
+            </div>
+
+            <div>
+              <label for="projBag" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">
+                4. Daftar Isi Tas Siaga Bencana (TSB)
+              </label>
+              <textarea
+                id="projBag"
+                rows="2"
+                placeholder="Sebutkan perlengkapan prioritas: dokumen penting kedap air, air minum & makanan darurat, kotak P3K/obat, senter/peluit/powerbank..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button
+                type="submit"
+                class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition cursor-pointer"
+              >
+                Evaluasi Draf Proyek
+              </button>
+              <button
+                type="button"
+                onclick="fillSampleProject()"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold border border-slate-300 transition cursor-pointer"
+              >
+                Isi Contoh Draf
+              </button>
+            </div>
+          </form>
+
+          <div id="projectEvaluationBox" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Belum ada draf yang dievaluasi. Isi keempat bagian di atas lalu klik <strong>Evaluasi Draf Proyek</strong>.
+          </div>
+        </div>
+      `;
+    }
+
+    function fillSampleProject() {
+      const idEl = document.getElementById('projIdentity');
+      const hazEl = document.getElementById('projHazards');
+      const evaEl = document.getElementById('projEvacuation');
+      const bagEl = document.getElementById('projBag');
+      if (idEl) idEl.value = 'Kelas XI — Gedung Sekolah Lantai 2 & Rumah Keluarga';
+      if (hazEl) hazEl.value = 'Gempa bumi dan banjir genangan saat curah hujan tinggi';
+      if (evaEl) evaEl.value = 'Drop-Cover-Hold On saat guncangan, lalu keluar tertib lewat tangga menuju lapangan terbuka sebagai titik kumpul.';
+      if (bagEl) bagEl.value = 'Fotokopi dokumen penting dalam plastik kedap air, air minum, biskuit, kotak P3K, senter, peluit, dan powerbank.';
+      showToast('Contoh draf proyek telah diisikan.');
+    }
+
+    function handleProjectEvaluation(event) {
+      event.preventDefault();
+      const idEl = document.getElementById('projIdentity');
+      const hazEl = document.getElementById('projHazards');
+      const evaEl = document.getElementById('projEvacuation');
+      const bagEl = document.getElementById('projBag');
+      const box = document.getElementById('projectEvaluationBox');
+      if (!box) return;
+
+      const parts = [
+        { label: 'Identitas Wilayah/Sekolah', val: idEl ? idEl.value.trim() : '' },
+        { label: 'Potensi Bencana Utama', val: hazEl ? hazEl.value.trim() : '' },
+        { label: 'Rencana Jalur Evakuasi & Titik Kumpul', val: evaEl ? evaEl.value.trim() : '' },
+        { label: 'Daftar Isi Tas Siaga', val: bagEl ? bagEl.value.trim() : '' }
+      ];
+
+      const filledCount = parts.filter((p) => p.val.length > 0).length;
+      const missing = parts.filter((p) => p.val.length === 0).map((p) => p.label);
+
+      const summaryText = parts
+        .map((p) => `${p.label}: ${p.val || '(Belum diisi)'}`)
+        .join('\n');
+
+      let advice = 'Draf sudah lengkap pada seluruh 4 bagian! Pastikan titik kumpul berada di area terbuka yang aman dan periksa masa berlaku logistik/obat di Tas Siaga secara berkala.';
+      if (missing.length > 0) {
+        advice = `Kelengkapan ${filledCount}/4 bagian. Lengkapi bagian berikut agar rencana lebih matang: <strong>${missing.join(', ')}</strong>.`;
+      }
+
+      box.innerHTML = `
+        <div class="animate-fade-up space-y-3 text-slate-700">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-slate-900 text-sm sm:text-base">Hasil Evaluasi Draf Proyek (${filledCount}/4 Bagian Terisi)</h4>
+            <button
+              type="button"
+              onclick="copyProjectSummary()"
+              class="px-3 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold cursor-pointer"
+            >
+              Salin Ringkasan Draf
+            </button>
+          </div>
+
+          <p class="text-xs sm:text-sm leading-relaxed text-slate-800 bg-white p-3 rounded-xl border border-slate-200">
+            ${advice}
+          </p>
+
+          <pre id="projectSummaryPlain" class="text-xs bg-slate-100 p-3 rounded-xl border border-slate-200 whitespace-pre-wrap font-sans text-slate-800">${escapeHtml(summaryText)}</pre>
+
+          <p class="text-xs text-slate-600">
+            Setelah merapikan draf rencana kesiapsiagaan, jangan lupa lengkapi <strong>refleksi belajar</strong> sesuai tautan atau arahan dari guru geografi kamu.
+          </p>
+        </div>
+      `;
+    }
+
+    function copyProjectSummary() {
+      const pre = document.getElementById('projectSummaryPlain');
+      if (!pre) return;
+      const text = pre.textContent || '';
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ringkasan draf proyek berhasil disalin.');
+      } catch (err) {
+        showToast('Silakan blok dan salin teks ringkasan secara manual.');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    /**
+     * Utilitas keamanan HTML sederhana
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Inisialisasi Beranda & Menu Utama saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      returnToMainMenu();
+    });
+  </script>
+</body>
+</html>
